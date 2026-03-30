@@ -1,0 +1,25 @@
+# MF Assistant — Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Web framework
+fastapi
+uvicorn
+
+# Rate limiting
+slowapi
+
+# HTTP requests + HTML parsing (fetcher + parser)
+httpx
+beautifulsoup4
+
+# Tokenizer (chunker)
+tiktoken
+
+# Vector database (embedder + retriever)
+chromadb
+
+# Gemini LLM + embeddings
+google-generativeai
+
+# Environment variables
+python-dotenv

@@ -1,0 +1,25 @@
+﻿# Environment variables — never upload
+.env
+
+# ChromaDB vector database — too large for git
+data/chromadb/
+
+# Raw fetched HTML files — regeneratable
+data/raw/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environment
+venv/
+env/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini

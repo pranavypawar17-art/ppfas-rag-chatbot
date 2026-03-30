@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MF Chatbot — Facts-Only MF Assistant</title>
+  <!-- Frontend pairs with backend using Claude Sonnet model: claude-sonnet-4-6 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --header: #6e6356;
+      --disclaimer: #b08a8a;
+      --sidebar: #a89880;
+      --chat-area: #e8dece;
+      --input-bar: #9e9080;
+      --user-bubble: #7a6e62;
+      --bot-bubble: #a89880;
+      --blocked-bubble: #c9a0a0;
+      --source-pill: #6e6356;
+      --text-primary: #2c2418;
+      --text-light: #f5f0e8;
+      --stale-warning: #b07030;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: "Lato", sans-serif;
+      font-weight: 400;
+      color: var(--text-primary);
+      background: var(--chat-area);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      height: 64px;
+      background: var(--header);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(245, 240, 232, 0.45);
+      flex-shrink: 0;
+    }
+
+    .header-subtitle {
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    .header-powered {
+      font-size: 0.72rem;
+      font-weight: 300;
+      opacity: 0.92;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      height: 40px;
+      background: var(--disclaimer);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .disclaimer-icon {
+      margin-right: 8px;
+    }
+
+    /* Main layout */
+    .main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      padding: 20px 16px;
+      overflow-y: auto;
+      border-right: 1px solid rgba(44, 36, 24, 0.08);
+      align-self: stretch;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      opacity: 0.85;
+    }
+
+    .scheme-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scheme-chip {
+      font-size: 0.78rem;
+      font-weight: 400;
+      line-height: 1.35;
+      padding: 8px 10px;
+      background: rgba(245, 240, 232, 0.35);
+      border-radius: 8px;
+      border: 1px solid rgba(44, 36, 24, 0.1);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: rgba(44, 36, 24, 0.15);
+      margin: 18px 0;
+    }
+
+    .source-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .source-links a {
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 400;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .source-links a:hover {
+      opacity: 0.85;
+    }
+
+    .sample-questions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sample-q {
+      text-align: left;
+      font-family: "Lato", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 400;
+      padding: 10px 12px;
+      background: rgba(245, 240, 232, 0.4);
+      border: 1px solid rgba(44, 36, 24, 0.12);
+      border-radius: 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .sample-q:hover {
+      background: rgba(245, 240, 232, 0.65);
+    }
+
+    /* Chat column */
+    .chat-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--chat-area);
+      position: relative;
+    }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px 100px;
+      min-height: 200px;
+      scrollbar-width: thin;
+      scrollbar-color: #a89880 rgba(168, 152, 128, 0.25);
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-track {
+      background: rgba(168, 152, 128, 0.25);
+      border-radius: 8px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #a89880;
+      border-radius: 8px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9e9080;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 280px;
+      padding: 40px 24px;
+    }
+
+    .empty-state.hidden {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 16px;
+      opacity: 0.55;
+      color: var(--header);
+    }
+
+    .empty-title {
+      font-family: "Playfair Display", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-sub {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--text-primary);
+      opacity: 0.75;
+    }
+
+    /* Messages */
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bubble-wrap {
+      display: flex;
+      width: 100%;
+      animation: bubbleIn 0.35s ease forwards;
+    }
+
+    @keyframes bubbleIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bubble-wrap.user {
+      justify-content: flex-end;
+    }
+
+    .bubble-wrap.bot,
+    .bubble-wrap.blocked,
+    .bubble-wrap.error {
+      justify-content: flex-start;
+    }
+
+    .bubble-user {
+      max-width: 60%;
+      background: var(--user-bubble);
+      color: var(--text-light);
+      border-radius: 18px 18px 4px 18px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    .bubble-bot {
+      max-width: 70%;
+      background: var(--bot-bubble);
+      color: var(--text-primary);
+      border-radius: 4px 18px 18px 18px;
+      padding: 16px 20px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .bubble-blocked,
+    .bubble-error {
+      max-width: 70%;
+      background: var(--blocked-bubble);
+      color: var(--text-primary);
+      border-radius: 4px 18px 18px 18px;
+      padding: 16px 20px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .block-reason-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .block-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--source-pill);
+      color: var(--text-light);
+    }
+
+    .bot-divider {
+      height: 1px;
+      background: rgba(44, 36, 24, 0.12);
+      margin: 14px 0 10px;
+    }
+
+    .sources-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      opacity: 0.55;
+      margin-bottom: 8px;
+    }
+
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--source-pill);
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+
+    .source-pill:hover {
+      opacity: 0.9;
+    }
+
+    .last-updated {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      font-style: italic;
+      color: var(--text-primary);
+      opacity: 0.5;
+    }
+
+    .stale-warning {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--stale-warning);
+    }
+
+    /* Input dock */
+    .input-dock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 24px 20px;
+      background: linear-gradient(to top, var(--chat-area) 85%, transparent);
+    }
+
+    .input-pill {
+      display: flex;
+      align-items: center;
+      background: var(--input-bar);
+      border-radius: 999px;
+      padding: 6px 8px 6px 20px;
+      max-width: 100%;
+      border: 1px solid rgba(44, 36, 24, 0.08);
+    }
+
+    .input-pill input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: "Lato", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      outline: none;
+      min-width: 0;
+      padding: 10px 12px 10px 0;
+    }
+
+    .input-pill input::placeholder {
+      color: rgba(44, 36, 24, 0.45);
+    }
+
+    .input-pill input:disabled {
+      opacity: 0.65;
+    }
+
+    .btn-send {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: var(--header);
+      color: var(--text-light);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(245, 240, 232, 0.35);
+      border-top-color: var(--text-light);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Mobile */
+    @media (max-width: 767px) {
+      .header-row {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .header-divider {
+        display: none;
+      }
+
+      .main {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid rgba(44, 36, 24, 0.1);
+      }
+
+      .scheme-chips {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .scheme-chip {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 140px;
+      }
+
+      .bubble-user {
+        max-width: 85%;
+      }
+
+      .bubble-bot,
+      .bubble-blocked,
+      .bubble-error {
+        max-width: 90%;
+      }
+
+      .chat-scroll {
+        padding: 16px 16px 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="header-row">
+          <span class="header-title">MF Chatbot</span>
+          <span class="header-divider" aria-hidden="true"></span>
+          <span class="header-subtitle">Facts-Only MF Assistant</span>
+        </div>
+        <span class="header-powered">Powered by PPFAS verified sources</span>
+      </div>
+    </header>
+
+    <div class="disclaimer" role="status">
+      <span class="disclaimer-icon" aria-hidden="true">⚠</span>
+      <span>This tool provides factual information only. Not investment advice!</span>
+    </div>
+
+    <div class="main">
+      <aside class="sidebar" aria-label="Schemes and sources">
+        <div class="sidebar-section-title">Schemes Covered</div>
+        <div class="scheme-chips">
+          <div class="scheme-chip">Parag Parikh Flexi Cap Fund</div>
+          <div class="scheme-chip">Parag Parikh ELSS Tax Saver Fund</div>
+          <div class="scheme-chip">Parag Parikh Large Cap Fund</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-title">Verified Sources</div>
+        <nav class="source-links">
+          <a href="https://amc.ppfas.com" target="_blank" rel="noopener noreferrer">amc.ppfas.com</a>
+          <a href="https://www.amfiindia.com" target="_blank" rel="noopener noreferrer">amfiindia.com</a>
+          <a href="https://www.sebi.gov.in" target="_blank" rel="noopener noreferrer">sebi.gov.in</a>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-title">Try asking...</div>
+        <div class="sample-questions">
+          <button type="button" class="sample-q" data-q="What is the exit load?">What is the exit load?</button>
+          <button type="button" class="sample-q" data-q="Who is the fund manager?">Who is the fund manager?</button>
+          <button type="button" class="sample-q" data-q="What is the lock-in period for ELSS?">What is the lock-in period for ELSS?</button>
+          <button type="button" class="sample-q" data-q="What is the minimum investment amount?">What is the minimum investment amount?</button>
+        </div>
+      </aside>
+
+      <div class="chat-column">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3ZM12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19Z" fill="currentColor"/>
+              <path d="M12 7C11.45 7 11 7.45 11 8V12C11 12.55 11.45 13 12 13C12.55 13 13 12.55 13 12V8C13 7.45 12.55 7 12 7Z" fill="currentColor"/>
+              <path d="M12 15C11.45 15 11 15.45 11 16C11 16.55 11.45 17 12 17C12.55 17 13 16.55 13 16C13 15.45 12.55 15 12 15Z" fill="currentColor"/>
+            </svg>
+            <h2 class="empty-title">Ask a factual question</h2>
+            <p class="empty-sub">about PPFAS mutual fund schemes</p>
+          </div>
+          <div class="messages" id="messages" hidden></div>
+        </div>
+
+        <div class="input-dock">
+          <form class="input-pill" id="chatForm" autocomplete="off">
+            <input
+              type="text"
+              id="questionInput"
+              placeholder="Ask a factual question about PPFAS funds..."
+              aria-label="Your question"
+            />
+            <button type="submit" class="btn-send" id="sendBtn" disabled aria-label="Send">
+              <svg id="sendIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+              <span id="sendSpinner" class="spinner" hidden></span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var API_BASE = "http://localhost:8000";
+
+      var chatScroll = document.getElementById("chatScroll");
+      var emptyState = document.getElementById("emptyState");
+      var messagesEl = document.getElementById("messages");
+      var form = document.getElementById("chatForm");
+      var input = document.getElementById("questionInput");
+      var sendBtn = document.getElementById("sendBtn");
+      var sendIcon = document.getElementById("sendIcon");
+      var sendSpinner = document.getElementById("sendSpinner");
+
+      function hasMessages() {
+        return messagesEl.children.length > 0;
+      }
+
+      function updateEmptyState() {
+        if (hasMessages()) {
+          emptyState.classList.add("hidden");
+          messagesEl.hidden = false;
+        } else {
+          emptyState.classList.remove("hidden");
+          messagesEl.hidden = true;
+        }
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(function () {
+          chatScroll.scrollTop = chatScroll.scrollHeight;
+        });
+      }
+
+      function escapeHtml(text) {
+        var div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        try {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return iso;
+          return d.toLocaleString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function mapBlockReason(reason) {
+        if (!reason) return "Blocked";
+        var r = String(reason).toLowerCase();
+        if (r.indexOf("pii") !== -1) return "PII";
+        if (r.indexOf("advice") !== -1) return "Advice";
+        if (r.indexOf("performance") !== -1) return "Performance";
+        return reason.length > 24 ? reason.slice(0, 22) + "…" : reason;
+      }
+
+      function appendUserBubble(text) {
+        var wrap = document.createElement("div");
+        wrap.className = "bubble-wrap user";
+        wrap.innerHTML = '<div class="bubble-user">' + escapeHtml(text) + "</div>";
+        messagesEl.appendChild(wrap);
+        updateEmptyState();
+        scrollToBottom();
+      }
+
+      function appendBotBubble(data) {
+        var wrap = document.createElement("div");
+        wrap.className = "bubble-wrap bot";
+        var html = '<div class="bubble-bot">' + escapeHtml(data.answer || "");
+
+        if (data.sources && data.sources.length) {
+          html += '<div class="bot-divider"></div>';
+          html += '<div class="sources-label">Sources:</div><div class="source-pills">';
+          data.sources.forEach(function (s) {
+            var url = s.url || "#";
+            var label = (s.scheme || "") + (s.doc_type ? " · " + s.doc_type : "");
+            if (!label.trim()) label = url;
+            html += '<a class="source-pill" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>";
+          });
+          html += "</div>";
+        }
+
+        html += '<div class="last-updated">Last updated: ' + escapeHtml(formatDate(data.timestamp)) + "</div>";
+
+        if (data.has_stale) {
+          html += '<div class="stale-warning">⚠ Data may be outdated. Verify at source.</div>';
+        }
+
+        html += "</div>";
+        wrap.innerHTML = html;
+        messagesEl.appendChild(wrap);
+        updateEmptyState();
+        scrollToBottom();
+      }
+
+      function appendBlockedBubble(text, reason) {
+        var wrap = document.createElement("div");
+        wrap.className = "bubble-wrap blocked";
+        var pill = reason
+          ? '<span class="block-pill">' + escapeHtml(mapBlockReason(reason)) + "</span>"
+          : "";
+        wrap.innerHTML =
+          '<div class="bubble-blocked">' +
+          escapeHtml(text) +
+          (pill ? '<div class="block-reason-row">' + pill + "</div>" : "") +
+          "</div>";
+        messagesEl.appendChild(wrap);
+        updateEmptyState();
+        scrollToBottom();
+      }
+
+      function appendErrorBubble(message) {
+        appendBlockedBubble(message, null);
+        var last = messagesEl.lastElementChild;
+        if (last) last.className = "bubble-wrap error";
+      }
+
+      function setLoading(loading) {
+        input.disabled = loading;
+        sendBtn.disabled = loading || !input.value.trim();
+        sendIcon.hidden = loading;
+        sendSpinner.hidden = !loading;
+      }
+
+      function syncSendDisabled() {
+        if (input.disabled) return;
+        sendBtn.disabled = !input.value.trim();
+      }
+
+      input.addEventListener("input", syncSendDisabled);
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var q = input.value.trim();
+        if (!q) return;
+
+        appendUserBubble(q);
+        input.value = "";
+        syncSendDisabled();
+        setLoading(true);
+
+        fetch(API_BASE + "/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q })
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (data.blocked) {
+              appendBlockedBubble(data.answer || "This request was blocked.", data.block_reason);
+            } else {
+              appendBotBubble(data);
+            }
+          })
+          .catch(function () {
+            appendErrorBubble(
+              "Unable to connect to server. Make sure the backend is running."
+            );
+          })
+          .finally(function () {
+            setLoading(false);
+            syncSendDisabled();
+            scrollToBottom();
+          });
+      });
+
+      document.querySelectorAll(".sample-q").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var q = btn.getAttribute("data-q") || "";
+          input.value = q;
+          syncSendDisabled();
+          if (input.value.trim()) {
+            form.requestSubmit();
+          }
+        });
+      });
+
+      updateEmptyState();
+    })();
+  </script>
+</body>
+</html>

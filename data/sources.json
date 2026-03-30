@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "amc": "PPFAS Mutual Fund",
+    "base_url": "https://amc.ppfas.com",
+    "last_updated": null,
+    "version": "1.0"
+  },
+  "sources": [
+    {
+      "id": "ppfas_flexi_main",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Flexi Cap Fund",
+      "scheme_type": "Flexi Cap",
+      "doc_type": "scheme_overview",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-flexi-cap-fund/",
+      "last_fetched": "2026-03-29T14:57:10.562065+00:00"
+    },
+    {
+      "id": "ppfas_flexi_facts",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Flexi Cap Fund",
+      "scheme_type": "Flexi Cap",
+      "doc_type": "scheme_facts",
+      "url": "https://amc.ppfas.com/schemes/local-fund-with-global-focus/",
+      "last_fetched": "2026-03-29T14:57:13.707573+00:00"
+    },
+    {
+      "id": "ppfas_flexi_faq",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Flexi Cap Fund",
+      "scheme_type": "Flexi Cap",
+      "doc_type": "faq",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-flexi-cap-fund/faqs/",
+      "last_fetched": "2026-03-29T14:57:16.711709+00:00"
+    },
+    {
+      "id": "ppfas_flexi_fundmanagers",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Flexi Cap Fund",
+      "scheme_type": "Flexi Cap",
+      "doc_type": "fund_managers",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-flexi-cap-fund/fund-managers/",
+      "last_fetched": "2026-03-29T14:57:19.715694+00:00"
+    },
+    {
+      "id": "ppfas_flexi_transactions",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Flexi Cap Fund",
+      "scheme_type": "Flexi Cap",
+      "doc_type": "transaction_timelines",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-flexi-cap-fund/transaction-timelines/",
+      "last_fetched": "2026-03-29T14:57:22.717756+00:00"
+    },
+    {
+      "id": "ppfas_elss_main",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh ELSS Tax Saver Fund",
+      "scheme_type": "ELSS",
+      "doc_type": "scheme_overview",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-tax-saver-fund/",
+      "last_fetched": "2026-03-29T14:57:25.728584+00:00"
+    },
+    {
+      "id": "ppfas_elss_facts",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh ELSS Tax Saver Fund",
+      "scheme_type": "ELSS",
+      "doc_type": "scheme_facts",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-tax-saver-fund/scheme-facts/index.php",
+      "last_fetched": "2026-03-29T14:57:28.732763+00:00"
+    },
+    {
+      "id": "ppfas_elss_faq",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh ELSS Tax Saver Fund",
+      "scheme_type": "ELSS",
+      "doc_type": "faq",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-tax-saver-fund/faqs/",
+      "last_fetched": "2026-03-29T14:57:31.740448+00:00"
+    },
+    {
+      "id": "ppfas_elss_fundmanagers",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh ELSS Tax Saver Fund",
+      "scheme_type": "ELSS",
+      "doc_type": "fund_managers",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-tax-saver-fund/fund-managers/",
+      "last_fetched": "2026-03-29T14:57:34.744390+00:00"
+    },
+    {
+      "id": "ppfas_elss_transactions",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh ELSS Tax Saver Fund",
+      "scheme_type": "ELSS",
+      "doc_type": "transaction_timelines",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-tax-saver-fund/transaction-timelines/",
+      "last_fetched": "2026-03-29T14:57:37.752000+00:00"
+    },
+    {
+      "id": "ppfas_largecap_main",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Large Cap Fund",
+      "scheme_type": "Large Cap",
+      "doc_type": "scheme_overview",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-large-cap-fund/",
+      "last_fetched": "2026-03-29T14:57:40.755448+00:00"
+    },
+    {
+      "id": "ppfas_largecap_faq",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Large Cap Fund",
+      "scheme_type": "Large Cap",
+      "doc_type": "faq",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-large-cap-fund/faqs/",
+      "last_fetched": "2026-03-29T14:57:43.759479+00:00"
+    },
+    {
+      "id": "ppfas_largecap_fundmanagers",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Large Cap Fund",
+      "scheme_type": "Large Cap",
+      "doc_type": "fund_managers",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-large-cap-fund/fund-managers/",
+      "last_fetched": "2026-03-29T14:57:46.761651+00:00"
+    },
+    {
+      "id": "ppfas_largecap_transactions",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "Parag Parikh Large Cap Fund",
+      "scheme_type": "Large Cap",
+      "doc_type": "transaction_timelines",
+      "url": "https://amc.ppfas.com/schemes/parag-parikh-large-cap-fund/transaction-timelines/",
+      "last_fetched": "2026-03-29T14:57:49.771510+00:00"
+    },
+    {
+      "id": "ppfas_ter",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "All Schemes",
+      "scheme_type": "General",
+      "doc_type": "expense_ratio",
+      "url": "https://amc.ppfas.com/downloads/total-expense-ratio/",
+      "last_fetched": "2026-03-29T14:57:52.775724+00:00"
+    },
+    {
+      "id": "ppfas_schemes_list",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "All Schemes",
+      "scheme_type": "General",
+      "doc_type": "schemes_overview",
+      "url": "https://amc.ppfas.com/schemes/",
+      "last_fetched": "2026-03-29T14:57:55.787070+00:00"
+    },
+    {
+      "id": "ppfas_knowledge_centre",
+      "amc": "PPFAS Mutual Fund",
+      "scheme": "General",
+      "scheme_type": "General",
+      "doc_type": "knowledge_centre",
+      "url": "https://amc.ppfas.com/knowledge-centre/",
+      "last_fetched": "2026-03-29T14:57:58.790432+00:00"
+    },
+    {
+      "id": "amfi_knowledge_mf_basics",
+      "url": "https://www.amfiindia.com/investor-corner/knowledge-center"
+    },
+    {
+      "id": "amfi_knowledge_elss", 
+      "url": "https://www.amfiindia.com/investor-corner/knowledge-center/tax-corner"
+    },
+    {
+      "id": "amfi_nav",
+      "url": "https://www.amfiindia.com/research-information/fund-performance-data"
+    },
+    {
+      "id": "sebi_mf_regulations",
+      "amc": "SEBI",
+      "scheme": "General",
+      "scheme_type": "General",
+      "doc_type": "regulatory",
+      "url": "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13",
+      "last_fetched": "2026-03-29T14:58:11.296069+00:00"
+    },
+    {
+      "id": "sebi_mf_circular",
+      "amc": "SEBI",
+      "scheme": "General",
+      "scheme_type": "General",
+      "doc_type": "regulatory",
+      "url": "https://www.sebi.gov.in/legal/circulars/oct-2017/categorization-and-rationalization-of-mutual-fund-schemes_36199.html",
+      "last_fetched": "2026-03-29T14:58:14.708051+00:00"
+    }
+  ]
+}
